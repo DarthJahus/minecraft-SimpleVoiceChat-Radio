@@ -1,8 +1,6 @@
 package de.maxhenkel.radio;
 
-import de.maxhenkel.configbuilder.ConfigBuilder;
 import de.maxhenkel.radio.command.RadioCommands;
-import de.maxhenkel.radio.config.ServerConfig;
 import de.maxhenkel.radio.events.LifecycleEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -14,20 +12,18 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
-@Mod(RadioModNeoForge.MODID)
+@Mod(Radio.MODID)
 public class RadioModNeoForge {
 
-    public static final String MODID = "radio";
-    public static final Logger LOGGER = LogManager.getLogger(MODID);
-    public static ServerConfig SERVER_CONFIG;
-
     public RadioModNeoForge(IEventBus modBus) {
-        SERVER_CONFIG = ConfigBuilder.build(FMLPaths.CONFIGDIR.get().resolve(MODID).resolve("radio.properties"), ServerConfig::new);
         NeoForge.EVENT_BUS.register(this);
-        LOGGER.info("Simple Voice Chat Radio initialized");
+
+        Radio.finaliseInit(
+                identifier -> FMLPaths.CONFIGDIR.get()
+                        .resolve(identifier.getNamespace())
+                        .resolve(identifier.getPath())
+        );
     }
 
     @SubscribeEvent

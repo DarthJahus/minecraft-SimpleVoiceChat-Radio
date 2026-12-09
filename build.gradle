@@ -1,9 +1,8 @@
 import org.gradle.api.GradleException
 
 plugins {
-    id("java-library")
+    id("java")
     id('maven-publish')
-    id('net.neoforged.moddev') version '2.0.148'
     id("com.gradleup.shadow") version "9.4.0"
     id('idea')
 
@@ -11,7 +10,7 @@ plugins {
     id("net.darkhax.curseforgegradle") version "1.1.18" apply false
 }
 
-apply plugin: "java-library"
+apply plugin: "java"
 apply plugin: "com.gradleup.shadow"
 
 String mod_version = "%s+%s".formatted(mod_base_version, mod_version_meta)
@@ -21,32 +20,6 @@ group = maven_group
 version = mod_version
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
-
-neoForge {
-    version = project.neo_version
-
-    runs {
-        client {
-            client()
-            gameDirectory = project.file('run/client')
-        }
-        server {
-            server()
-            gameDirectory = project.file('run/server')
-            programArgument '--nogui'
-        }
-        configureEach {
-            systemProperty 'forge.logging.markers', 'REGISTRIES'
-            logLevel = org.slf4j.event.Level.DEBUG
-        }
-    }
-
-    mods {
-        "${mod_id}" {
-            sourceSet(sourceSets.main)
-        }
-    }
-}
 
 repositories {
     mavenLocal()
@@ -74,27 +47,6 @@ dependencies {
     shadow "javazoom:jlayer:${jlayer_version}"
 }
 
-var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
-    var replaceProperties = [
-		minecraft_version      : minecraft_dependency,
-		minecraft_version_range: minecraft_version_range,
-		neo_version            : neo_version,
-		voicechat_api_version  : voicechat_api_version,
-		mod_id                 : mod_id,
-		mod_name               : mod_title,
-		mod_license            : 'All Rights Reserved',
-		mod_version            : mod_version,
-		mod_authors            : 'Max Henkel, CG360',
-		mod_description        : 'Simple Voice Chat Radio'
-    ]
-    inputs.properties replaceProperties
-    expand replaceProperties
-    from 'src/main/templates'
-    into 'build/generated/sources/modMetadata'
-}
-sourceSets.main.resources.srcDir generateModMetadata
-neoForge.ideSyncTask generateModMetadata
-
 tasks.withType(JavaCompile).configureEach {
     it.options.encoding = 'UTF-8'
     it.options.release = 25
@@ -107,9 +59,6 @@ java {
 jar {
     from('LICENSE') {
         rename { "${it}_${archivesBaseName}" }
-    }
-    manifest {
-        attributes(['MixinConfigs': 'radio.mixins.json'])
     }
 }
 

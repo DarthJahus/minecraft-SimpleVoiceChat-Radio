@@ -13,11 +13,18 @@ plugins {
 apply plugin: "java"
 apply plugin: "com.gradleup.shadow"
 
-String mod_version = "%s+%s".formatted(mod_base_version, mod_version_meta)
 
-base.archivesName = archives_base_name
-group = maven_group
-version = mod_version
+apply from: "$rootDir/publishing.gradle"
+
+boolean isModVersionDefined = project.properties["mod_base_version"] == null ||
+        project.properties["mod_base_version"].toString().length() == 0;
+
+String modVer = isModVersionDefined
+        ? "indev"
+        : project.properties["mod_base_version"].toString()
+
+ext.formattedBaseVersion = "%s+%s".formatted(modVer, project.properties["minecraft_version"])
+
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
@@ -62,23 +69,53 @@ jar {
     }
 }
 
-processResources {
-    filteringCharset "UTF-8"
+subprojects {
+    apply plugin: "dev.architectury.loom-no-remap"
 
-    HashMap modifiedSrc = new HashMap<>(project.properties)
-    modifiedSrc.put("mod_version", mod_version)
+    dependencies {
+        minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
+    }
 
-    filesMatching("fabric.mod.json") {
-        expand modifiedSrc
+    processResources {
+        filteringCharset "UTF-8"
+
+        HashMap modifiedSrc = new HashMap<>(project.properties)
+        modifiedSrc.put("mod_id", project.property("archives_base_name").toString().toLowerCase())
+        modifiedSrc.put("mod_version", formattedBaseVersion)
+
+        modifiedSrc.put("supported_minecraft_versions_fabric", getFabricVersionString(modifiedSrc))
+        modifiedSrc.put("supported_minecraft_versions_neoforge", getForgeVersionString(modifiedSrc))
+
+        filesMatching("META-INF/neoforge.mods.toml") {
+            expand modifiedSrc
+        }
+
+        filesMatching("fabric.mod.json") {
+            expand modifiedSrc
+        }
     }
 }
 
+
+allprojects {
+    apply plugin: "java"
+
+    base.archivesName = archives_base_name
+    group = maven_group
+    version = modVer
+}
+
+
+
+
 shadowJar {
-    configurations = [project.configurations.shadow]
-    archiveClassifier = ''
+    configurations = [project.configurations.shadowCommon]
+    archiveClassifier.set("release")
+
     relocate 'de.maxhenkel.configbuilder', "de.maxhenkel.${mod_id}.configbuilder"
     relocate 'javazoom', "de.maxhenkel.${mod_id}.javazoom"
-    mergeServiceFiles()
+
+    exclude "fabric.mod.json"
 }
 
 tasks.named('build').configure {

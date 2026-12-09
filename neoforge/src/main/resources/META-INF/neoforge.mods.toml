@@ -4,7 +4,7 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="${mod_id}"
-version="${version}"
+version="${mod_version}"
 displayName="${mod_title}"
 authors="Max Henkel, CG360, Jahus"
 description='''This mod adds server-side FM Radios that play via Simple Voice Chat'''

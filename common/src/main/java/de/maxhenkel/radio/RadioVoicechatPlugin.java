@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
 
+// Fabric voicechat entrypoint is defined in fabric.mod.json
 @ForgeVoicechatPlugin
 public class RadioVoicechatPlugin implements VoicechatPlugin {
 

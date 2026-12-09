@@ -1,0 +1,42 @@
+apply plugin: "com.gradleup.shadow"
+
+architectury {
+    common(rootProject.enabled_platforms.split(","))
+}
+
+loom {
+    accessWidenerPath = file("src/main/resources/radio.accesswidener")
+}
+
+configurations {
+    common
+    shadowCommon // Don't use shadow from the shadow plugin since it *excludes* files.
+    compileOnly.extendsFrom common
+    runtimeOnly.extendsFrom common
+    developmentFabric.extendsFrom common
+}
+
+dependencies {
+    implementation 'com.google.code.findbugs:jsr305:3.0.2'
+
+    implementation "de.maxhenkel.configbuilder:configbuilder:${configbuilder_version}"
+    shadow "de.maxhenkel.configbuilder:configbuilder:${configbuilder_version}"
+
+    implementation "de.maxhenkel.voicechat:voicechat-api:${voicechat_api_version}"
+
+    implementation "javazoom:jlayer:${jlayer_version}"
+    shadow "javazoom:jlayer:${jlayer_version}"
+}
+
+shadowJar {
+    dependsOn jar
+    //exclude "architectury.common.json"
+    //exclude "fabric.mod.json"
+    //exclude "neoforge.mods.toml"
+
+    configurations = [project.configurations.shadowCommon]
+    archiveClassifier.set("internal")
+
+    relocate 'de.maxhenkel.configbuilder', "de.maxhenkel.${mod_id}.configbuilder"
+    relocate 'javazoom', "de.maxhenkel.${mod_id}.javazoom"
+}

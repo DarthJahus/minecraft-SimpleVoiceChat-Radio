@@ -2,9 +2,20 @@ import java.util.regex.Pattern
 
 pluginManagement {
 	repositories {
-		maven { url = 'https://maven.neoforged.net/releases' }
-		gradlePluginPortal()
+		maven {
+			name = 'Architectury'
+			url = 'https://maven.architectury.dev/'
+		}
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		maven {
+			name = 'NeoForge'
+			url = 'https://maven.neoforged.net/releases'
+		}
 		mavenCentral()
+		gradlePluginPortal()
 	}
 }
 

@@ -1,23 +1,45 @@
+import net.darkhax.curseforgegradle.TaskPublishCurseForge
+
+apply plugin: "com.gradleup.shadow"
+apply plugin: "com.modrinth.minotaur"
+apply plugin: "net.darkhax.curseforgegradle"
+
+apply from: "$rootDir/publishing.gradle"
+
+architectury {
+    platformSetupLoomIde()
+    fabric()
+}
+
+configurations {
+    common
+    shadowCommon // Don't use shadow from the shadow plugin since it *excludes* files.
+    compileOnly.extendsFrom common
+    runtimeOnly.extendsFrom common
+    developmentFabric.extendsFrom common
+}
 
 loom {
+    accessWidenerPath = project(":common").loom.accessWidenerPath
+
     runs {
         client {
             client()
-            runDir = "run/client"
+            runDir = "run/fabric/client"
             ideConfigGenerated = true
         }
 
         server {
             server()
-            runDir = "run/server"
+            runDir = "run/fabric/server"
             ideConfigGenerated = true
         }
     }
 }
 
-runClient.doFirst {
-    args = ['--username', "SVC-Dev.${new Random().nextInt(1000)}"]
-}
+//runClient.doFirst {
+//    args = ['--username', "SVC-Dev.${new Random().nextInt(1000)}"]
+//}
 
 
 dependencies {
@@ -33,8 +55,38 @@ dependencies {
         include(implementation(fabricApi.module(it, fabric_api_version)))
     }
 
-    runtimeOnly "maven.modrinth:simple-voice-chat:fabric-${voicechat_mod_version}"
     runtimeOnly "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+    runtimeOnly "maven.modrinth:simple-voice-chat:fabric-${voicechat_mod_version}"
+    runtimeOnly "de.maxhenkel.voicechat:voicechat-api:${voicechat_api_version}:fabric-stub"
+
+    //todo: validate shadow dependencies from common are imported correctly
+
+    // Multi-loader -- common module embed.
+    common(project(path: ":common")) { transitive false }
+    shadowCommon(project(path: ":common", configuration: "transformProductionFabric")) { transitive false }
+}
+
+shadowJar {
+    dependsOn jar
+    exclude "neoforge.mods.toml"
+    exclude "architectury.common.json"
+
+    configurations = [project.configurations.shadowCommon]
+    archiveClassifier.set("release")
+
+    relocate 'de.maxhenkel.configbuilder', "de.maxhenkel.${mod_id}.configbuilder"
+    relocate 'javazoom', "de.maxhenkel.${mod_id}.javazoom"
+}
+
+jar {
+    archiveClassifier.set("dev")
+}
+
+sourcesJar {
+    def commonSources = project(":common").sourcesJar
+    dependsOn commonSources
+    from commonSources.archiveFile.map { zipTree(it) }
 }
 
 
@@ -95,13 +147,13 @@ if (project.properties["skip-publishing-init"] == "false") {
         token = getModrinthToken(project)
         projectId = modrinth_id
         versionName = "[FABRIC][${minecraft_dependency}] ${mod_title} v${mod_base_version}"
-        versionNumber = "${mod_version}"
+        versionNumber = project.version.toString()
         versionType = release_type.toUpperCase()
         uploadFile = shadowJar
         gameVersions = Arrays.asList(versions)
         loaders = ['fabric', 'quilt']
 
-        syncBodyFrom = file('readme.md').text
+        syncBodyFrom = new File(project.getRootDir(), "readme.md").readLines().join("\n")
         changelog = new File(project.getRootDir(), "changelog.md").readLines().join("\n")
 
         var shouldPublish = project.properties["debug_publishing"]

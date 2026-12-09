@@ -17,14 +17,14 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-@Mod(Radio.MODID)
-public class Radio {
+@Mod(RadioModNeoForge.MODID)
+public class RadioModNeoForge {
 
     public static final String MODID = "radio";
     public static final Logger LOGGER = LogManager.getLogger(MODID);
     public static ServerConfig SERVER_CONFIG;
 
-    public Radio(IEventBus modBus) {
+    public RadioModNeoForge(IEventBus modBus) {
         SERVER_CONFIG = ConfigBuilder.build(FMLPaths.CONFIGDIR.get().resolve(MODID).resolve("radio.properties"), ServerConfig::new);
         NeoForge.EVENT_BUS.register(this);
         LOGGER.info("Simple Voice Chat Radio initialized");

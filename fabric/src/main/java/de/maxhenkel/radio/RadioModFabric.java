@@ -12,7 +12,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class Radio implements ModInitializer {
+public class RadioModFabric implements ModInitializer {
 
     public static final String MODID = "radio";
     public static final Logger LOGGER = LogManager.getLogger(MODID);

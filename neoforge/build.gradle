@@ -27,7 +27,6 @@ loom {
             client()
             runDir = "run/fabric/client"
             ideConfigGenerated = true
-
         }
 
         server {
@@ -52,7 +51,7 @@ repositories {
 }
 
 dependencies {
-    neoForge "net.neoforged:neoforge:${rootProject.neoforge_version}"
+    neoForge "net.neoforged:neoforge:${neoforge_version}"
 
     runtimeOnly "maven.modrinth:simple-voice-chat:neoforge-${voicechat_mod_version}"
 

@@ -10,22 +10,25 @@ loom {
 
 configurations {
     common
-    shadowCommon // Don't use shadow from the shadow plugin since it *excludes* files.
+    bundle // Don't use shadow from the shadow plugin since it *excludes* files.
     compileOnly.extendsFrom common
     runtimeOnly.extendsFrom common
     developmentFabric.extendsFrom common
 }
 
 dependencies {
-    implementation 'com.google.code.findbugs:jsr305:3.0.2'
-
-    implementation "de.maxhenkel.configbuilder:configbuilder:${configbuilder_version}"
-    shadow "de.maxhenkel.configbuilder:configbuilder:${configbuilder_version}"
-
     implementation "de.maxhenkel.voicechat:voicechat-api:${voicechat_api_version}"
 
+    implementation "de.maxhenkel.configbuilder:configbuilder:${configbuilder_version}"
+    bundle "de.maxhenkel.configbuilder:configbuilder:${configbuilder_version}"
+
     implementation "javazoom:jlayer:${jlayer_version}"
-    shadow "javazoom:jlayer:${jlayer_version}"
+    bundle "javazoom:jlayer:${jlayer_version}"
+
+    // These deps *should* be provided by the downstream environment's loaders or compiled out.
+    compileOnly "net.fabricmc:sponge-mixin:${mixin_version}"
+    compileOnly "io.github.llamalad7:mixinextras-fabric:${mixin_extras_version}"
+    compileOnly "org.jetbrains:annotations:${jetbrains_annotations_version}"
 }
 
 shadowJar {
@@ -34,7 +37,7 @@ shadowJar {
     //exclude "fabric.mod.json"
     //exclude "neoforge.mods.toml"
 
-    configurations = [project.configurations.shadowCommon]
+    configurations = [project.configurations.bundle]
     archiveClassifier.set("internal")
 
     relocate 'de.maxhenkel.configbuilder', "de.maxhenkel.${mod_id}.configbuilder"

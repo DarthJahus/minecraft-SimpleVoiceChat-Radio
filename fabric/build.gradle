@@ -13,7 +13,7 @@ architectury {
 
 configurations {
     common
-    shadowCommon // Don't use shadow from the shadow plugin since it *excludes* files.
+    bundle // Don't use shadow from the shadow plugin since it *excludes* files.
     compileOnly.extendsFrom common
     runtimeOnly.extendsFrom common
     developmentFabric.extendsFrom common
@@ -62,9 +62,15 @@ dependencies {
 
     //todo: validate shadow dependencies from common are imported correctly
 
+    implementation "de.maxhenkel.configbuilder:configbuilder:${configbuilder_version}"
+    bundle "de.maxhenkel.configbuilder:configbuilder:${configbuilder_version}"
+
+    implementation "javazoom:jlayer:${jlayer_version}"
+    bundle "javazoom:jlayer:${jlayer_version}"
+
     // Multi-loader -- common module embed.
     common(project(path: ":common")) { transitive false }
-    shadowCommon(project(path: ":common", configuration: "transformProductionFabric")) { transitive false }
+    bundle(project(path: ":common", configuration: "transformProductionFabric")) { transitive false }
 }
 
 shadowJar {
@@ -72,7 +78,7 @@ shadowJar {
     exclude "neoforge.mods.toml"
     exclude "architectury.common.json"
 
-    configurations = [project.configurations.shadowCommon]
+    configurations = [project.configurations.bundle]
     archiveClassifier.set("release")
 
     relocate 'de.maxhenkel.configbuilder', "de.maxhenkel.${mod_id}.configbuilder"

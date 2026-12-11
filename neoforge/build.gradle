@@ -13,7 +13,7 @@ architectury {
 
 configurations {
     common
-    shadowCommon // Don't use shadow from the shadow plugin since it *excludes* files.
+    bundle // Don't use shadow from the shadow plugin since it *excludes* files.
     compileOnly.extendsFrom common
     runtimeOnly.extendsFrom common
     developmentNeoForge.extendsFrom common
@@ -56,8 +56,14 @@ dependencies {
 
     runtimeOnly "maven.modrinth:simple-voice-chat:neoforge-${voicechat_mod_version}"
 
+    implementation "de.maxhenkel.configbuilder:configbuilder:${configbuilder_version}"
+    bundle "de.maxhenkel.configbuilder:configbuilder:${configbuilder_version}"
+
+    implementation "javazoom:jlayer:${jlayer_version}"
+    bundle "javazoom:jlayer:${jlayer_version}"
+
     common(project(path: ":common")) { transitive false }
-    shadowCommon(project(path: ":common", configuration: "transformProductionNeoForge")) { transitive = false }
+    bundle(project(path: ":common", configuration: "transformProductionNeoForge")) { transitive = false }
 }
 
 shadowJar {
@@ -65,7 +71,7 @@ shadowJar {
     exclude "fabric.mod.json"
     exclude "architectury.common.json"
 
-    configurations = [ project.configurations.shadowCommon ]
+    configurations = [ project.configurations.bundle ]
     archiveClassifier.set("release")
 
     relocate 'de.maxhenkel.configbuilder', "de.maxhenkel.${mod_id}.configbuilder"
